@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body {
+        @apply bg-[#f0f9f8] text-gray-900 font-sans antialiased;
+        background-image: 
+            radial-gradient(at 0% 0%, hsla(160,100%,95%,1) 0px, transparent 50%),
+            radial-gradient(at 100% 0%, hsla(190,100%,95%,1) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, hsla(220,100%,98%,1) 0px, transparent 50%),
+            radial-gradient(at 0% 100%, hsla(160,100%,98%,1) 0px, transparent 50%);
+        background-attachment: fixed;
+    }
+}
+
+@layer components {
+    .glass-card {
+        @apply bg-white bg-opacity-70 backdrop-blur-md border border-white border-opacity-40 rounded-3xl shadow-xl shadow-blue-900/5;
+    }
+
+    .btn {
+        @apply px-5 py-2.5 rounded-xl font-medium transition-all duration-200 active:scale-95;
+    }
+
+    .btn-primary {
+        @apply bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-300;
+    }
+
+    .btn-secondary {
+        @apply bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 shadow-sm;
+    }
+
+    .input {
+        @apply w-full px-4 py-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-100 transition-all;
+    }
+
+    .nav-item {
+        @apply p-3 rounded-2xl transition-all duration-200 hover:bg-blue-50 text-gray-400 hover:text-blue-600;
+    }
+
+    .nav-item-active {
+        @apply bg-blue-600 text-white shadow-lg shadow-blue-200 hover:bg-blue-600 hover:text-white;
+    }
+}
