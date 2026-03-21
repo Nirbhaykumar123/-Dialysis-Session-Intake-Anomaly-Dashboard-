@@ -3,6 +3,7 @@ import { body, validationResult } from 'express-validator';
 import Patient from '../models/Patient';
 import Session from '../models/Session';
 import { AnomalyDetectionService } from '../services/anomalyDetection';
+import { calculateEffectiveStatus } from '../utils/sessionStatus';
 
 const router = express.Router();
 
@@ -91,7 +92,7 @@ router.get('/schedule/today', async (req: Request, res: Response) => {
                     postWeight: session.postWeight,
                     preVitals: session.preVitals,
                     postVitals: session.postVitals,
-                    status: session.status,
+                    status: calculateEffectiveStatus(session),
                     nurseNotes: session.nurseNotes,
                     anomalies: anomalyResult.anomalies,
                     hasAnomalies: anomalyResult.hasAnomalies
@@ -163,6 +164,7 @@ router.get('/:id/today-schedule', async (req: Request, res: Response) => {
                 return {
                     id: session._id,
                     ...session.toObject(),
+                    status: calculateEffectiveStatus(session),
                     anomalies: anomalyResult.anomalies,
                     hasAnomalies: anomalyResult.hasAnomalies
                 };

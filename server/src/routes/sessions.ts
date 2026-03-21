@@ -4,6 +4,7 @@ import Session from '../models/Session';
 import Patient from '../models/Patient';
 import { AnomalyDetectionService } from '../services/anomalyDetection';
 import { SESSION_STATUS } from '../config/constants';
+import { calculateEffectiveStatus } from '../utils/sessionStatus';
 
 const router = express.Router();
 
@@ -31,9 +32,12 @@ router.post('/', sessionValidation, async (req: Request, res: Response) => {
         }
 
         const sessionData = { ...req.body };
+        const now = new Date();
+        const scheduledDate = new Date(sessionData.scheduledDate);
         
         // Handle duration and completion
-        if (sessionData.duration && sessionData.postWeight && sessionData.preWeight) {
+        // ONLY allow COMPLETED status if it's NOT in the future
+        if (sessionData.duration && sessionData.postWeight && sessionData.preWeight && scheduledDate <= now) {
             sessionData.status = SESSION_STATUS.COMPLETED;
             sessionData.startTime = sessionData.scheduledDate ? new Date(sessionData.scheduledDate) : new Date();
             const endTime = new Date(sessionData.startTime);
@@ -41,6 +45,12 @@ router.post('/', sessionValidation, async (req: Request, res: Response) => {
             sessionData.endTime = endTime;
         } else {
             sessionData.status = SESSION_STATUS.NOT_STARTED;
+            // Clear duration/postWeight if it's for the future to avoid invalid state
+            if (scheduledDate > now) {
+                delete sessionData.duration;
+                delete sessionData.postWeight;
+                delete sessionData.postVitals;
+            }
         }
 
         const session = new Session(sessionData);
@@ -171,7 +181,7 @@ router.get('/', async (_req: Request, res: Response) => {
                     postWeight: session.postWeight,
                     preVitals: session.preVitals,
                     postVitals: session.postVitals,
-                    status: session.status,
+                    status: calculateEffectiveStatus(session),
                     nurseNotes: session.nurseNotes,
                     anomalies: anomalyResult.anomalies,
                     hasAnomalies: anomalyResult.hasAnomalies
@@ -200,6 +210,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 
         res.json({
             ...session.toObject(),
+            status: calculateEffectiveStatus(session),
             anomalies: anomalyResult.anomalies,
             hasAnomalies: anomalyResult.hasAnomalies
         });
