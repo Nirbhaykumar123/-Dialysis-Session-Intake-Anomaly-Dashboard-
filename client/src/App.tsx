@@ -4,6 +4,7 @@ import { DashboardHome } from './components/DashboardHome';
 import { PatientList } from './components/PatientList';
 import { SessionForm } from './components/SessionForm';
 import { PatientForm } from './components/PatientForm';
+import { HistoryView } from './components/HistoryView';
 import { Toaster } from 'react-hot-toast';
 
 function App() {
@@ -28,6 +29,8 @@ function App() {
                         </div>
                     </div>
                 );
+            case 'history':
+                return <HistoryView />;
             case 'new-session':
                 return (
                     <div className="ml-24 p-8 min-h-screen">

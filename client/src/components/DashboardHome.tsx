@@ -29,24 +29,29 @@ export const DashboardHome: React.FC = () => {
     const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
     const [stats, setStats] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [selectedGender, setSelectedGender] = useState('all');
+    const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
+    const [selectedStatus, setSelectedStatus] = useState('all');
+
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const [scheduleRes, statsRes] = await Promise.all([
+                patientService.getTodaySchedule(false),
+                statsService.getDashboardSummary(selectedGender, selectedYear, selectedStatus)
+            ]);
+            setSchedule(scheduleRes.data.sessions);
+            setStats(statsRes.data);
+        } catch (error) {
+            console.error('Failed to fetch dashboard data', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [scheduleRes, statsRes] = await Promise.all([
-                    patientService.getTodaySchedule(false),
-                    statsService.getDashboardSummary()
-                ]);
-                setSchedule(scheduleRes.data.sessions);
-                setStats(statsRes.data);
-            } catch (error) {
-                console.error('Failed to fetch dashboard data', error);
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchData();
-    }, []);
+    }, [selectedGender, selectedYear, selectedStatus]);
 
     const recentSessions = schedule.slice(0, 5);
     const anomalies = schedule.filter(s => s.hasAnomalies);
@@ -147,16 +152,39 @@ export const DashboardHome: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Average Patient Chart */}
+                {/* Sessions vs Day Chart */}
                 <div className="col-span-8 glass-card p-6">
                     <div className="flex justify-between items-center mb-6">
-                        <h3 className="font-bold text-gray-500 uppercase tracking-wider text-xs">Average Patient</h3>
+                        <h3 className="font-bold text-gray-500 uppercase tracking-wider text-xs">Sessions vs Day</h3>
                         <div className="flex gap-2">
-                            <select className="bg-gray-50/50 border-none text-xs font-bold rounded-lg px-2 py-1">
-                                <option>Gender</option>
+                            <select 
+                                value={selectedStatus}
+                                onChange={(e) => setSelectedStatus(e.target.value)}
+                                className="bg-gray-50/50 border-none text-[10px] font-bold rounded-lg px-2 py-1 focus:ring-0 outline-none cursor-pointer hover:bg-gray-100 transition-colors"
+                            >
+                                <option value="all">Status: All</option>
+                                <option value="not_started">Status: Pending</option>
+                                <option value="in_progress">Status: In Progress</option>
+                                <option value="completed">Status: Completed</option>
                             </select>
-                            <select className="bg-gray-50/50 border-none text-xs font-bold rounded-lg px-2 py-1">
-                                <option>2023</option>
+                            <select 
+                                value={selectedGender}
+                                onChange={(e) => setSelectedGender(e.target.value)}
+                                className="bg-gray-50/50 border-none text-[10px] font-bold rounded-lg px-2 py-1 focus:ring-0 outline-none cursor-pointer hover:bg-gray-100 transition-colors"
+                            >
+                                <option value="all">Gender: All</option>
+                                <option value="male">Gender: Male</option>
+                                <option value="female">Gender: Female</option>
+                                <option value="other">Gender: Other</option>
+                            </select>
+                            <select 
+                                value={selectedYear}
+                                onChange={(e) => setSelectedYear(e.target.value)}
+                                className="bg-gray-50/50 border-none text-[10px] font-bold rounded-lg px-2 py-1 focus:ring-0 outline-none cursor-pointer hover:bg-gray-100 transition-colors"
+                            >
+                                <option value="2024">2024</option>
+                                <option value="2025">2025</option>
+                                <option value="2026">2026</option>
                             </select>
                         </div>
                     </div>

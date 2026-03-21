@@ -7,6 +7,8 @@ const router = express.Router();
 
 router.get('/dashboard-summary', async (req: Request, res: Response) => {
     try {
+        const { gender, year, status } = req.query;
+
         // 1. Total Patients
         const totalPatients = await Patient.countDocuments();
 
@@ -46,39 +48,83 @@ router.get('/dashboard-summary', async (req: Request, res: Response) => {
             [SESSION_STATUS.CANCELED]: '#ef4444'
         };
 
-        const checkupStatus = Object.values(SESSION_STATUS).map(status => {
-            const stat = statusStats.find(s => s._id === status);
+        const checkupStatus = Object.values(SESSION_STATUS).map(s => {
+            const stat = statusStats.find(statItem => statItem._id === s);
             return {
-                name: statusMapping[status] || status,
+                name: statusMapping[s] || s,
                 value: stat ? stat.count : 0,
-                color: statusColors[status] || '#cbd5e1'
+                color: statusColors[s] || '#cbd5e1'
             };
         });
 
-        // 4. Session Trends (Last 10 days for example)
-        const tenDaysAgo = new Date();
-        tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
-        tenDaysAgo.setHours(0, 0, 0, 0);
+        // 4. Session Trends
+        const queryYear = year ? parseInt(year as string) : new Date().getFullYear();
+        
+        let matchStage: any = {};
+        let groupFormat = "%Y-%m-%d";
+        let dateView = "day";
 
-        const trendStats = await Session.aggregate([
-            { 
-                $match: { 
-                    scheduledDate: { $gte: tenDaysAgo } 
-                } 
-            },
+        if (year) {
+            // If specific year, show monthly stats for that year
+            const startOfYear = new Date(queryYear, 0, 1);
+            const endOfYear = new Date(queryYear, 11, 31, 23, 59, 59);
+            matchStage.scheduledDate = { $gte: startOfYear, $lte: endOfYear };
+            groupFormat = "%Y-%m";
+            dateView = "month";
+        } else {
+            // Default: last 30 days
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            matchStage.scheduledDate = { $gte: thirtyDaysAgo };
+        }
+
+        // Add status filter if specified
+        if (status && status !== 'all') {
+            matchStage.status = status;
+        }
+
+        const trendPipeline: any[] = [
+            { $match: matchStage }
+        ];
+
+        // Filter by gender if specified
+        if (gender && gender !== 'all') {
+            trendPipeline.push(
+                {
+                    $lookup: {
+                        from: 'patients',
+                        localField: 'patientId',
+                        foreignField: '_id',
+                        as: 'patient'
+                    }
+                },
+                { $unwind: '$patient' },
+                { $match: { 'patient.gender': gender } }
+            );
+        }
+
+        trendPipeline.push(
             {
                 $group: {
-                    _id: { $dateToString: { format: "%Y-%m-%d", date: "$scheduledDate" } },
+                    _id: { $dateToString: { format: groupFormat, date: "$scheduledDate" } },
                     count: { $sum: 1 }
                 }
             },
             { $sort: { _id: 1 } }
-        ]);
+        );
 
-        const sessionTrends = trendStats.map(stat => ({
-            name: new Date(stat._id).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            value: stat.count
-        }));
+        const trendStats = await Session.aggregate(trendPipeline);
+
+        const sessionTrends = trendStats.map(stat => {
+            const date = new Date(stat._id + (dateView === 'month' ? '-01' : ''));
+            return {
+                name: date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: dateView === 'day' ? 'numeric' : undefined 
+                }),
+                value: stat.count
+            };
+        });
 
         res.json({
             totalPatients,

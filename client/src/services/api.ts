@@ -20,6 +20,7 @@ export const patientService = {
 };
 
 export const sessionService = {
+    getAll: () => api.get('/sessions'),
     create: (data: any) => api.post('/sessions', data),
     getById: (id: string) => api.get(`/sessions/${id}`),
     update: (id: string, data: any) => api.patch(`/sessions/${id}`, data),
@@ -28,7 +29,8 @@ export const sessionService = {
 };
 
 export const statsService = {
-    getDashboardSummary: () => api.get('/stats/dashboard-summary'),
+    getDashboardSummary: (gender?: string, year?: string, status?: string) => 
+        api.get('/stats/dashboard-summary', { params: { gender, year, status } }),
 };
 
 export default api;

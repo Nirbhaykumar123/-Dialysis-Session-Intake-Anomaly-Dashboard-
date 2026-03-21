@@ -142,6 +142,49 @@ router.patch('/:id', async (req: Request, res: Response) => {
     }
 });
 
+// Get all sessions (for history)
+router.get('/', async (_req: Request, res: Response) => {
+    try {
+        const sessions = await Session.find()
+            .populate('patientId')
+            .sort({ scheduledDate: -1 });
+        
+        const enhancedSessions = await Promise.all(
+            sessions.map(async (session) => {
+                const patient = session.patientId as any;
+                const anomalyResult = await AnomalyDetectionService.checkAllAnomalies(patient, session);
+
+                return {
+                    id: session._id,
+                    sessionId: session.sessionId,
+                    patient: {
+                        id: patient._id,
+                        patientId: patient.patientId,
+                        name: `${patient.firstName} ${patient.lastName}`,
+                        dryWeight: patient.dryWeight
+                    },
+                    machineId: session.machineId,
+                    scheduledTime: session.scheduledDate,
+                    startTime: session.startTime,
+                    endTime: session.endTime,
+                    preWeight: session.preWeight,
+                    postWeight: session.postWeight,
+                    preVitals: session.preVitals,
+                    postVitals: session.postVitals,
+                    status: session.status,
+                    nurseNotes: session.nurseNotes,
+                    anomalies: anomalyResult.anomalies,
+                    hasAnomalies: anomalyResult.hasAnomalies
+                };
+            })
+        );
+
+        res.json(enhancedSessions);
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch sessions history' });
+    }
+});
+
 // Get session by ID
 router.get('/:id', async (req: Request, res: Response) => {
     try {

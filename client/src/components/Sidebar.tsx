@@ -5,7 +5,8 @@ import {
     Settings,
     LogOut,
     Plus,
-    UserPlus
+    UserPlus,
+    Clock
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -20,6 +21,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const navItems = [
         { id: 'dashboard', icon: LayoutGrid, label: 'Dashboard' },
         { id: 'patients', icon: Users, label: 'Patients' },
+        { id: 'history', icon: Clock, label: 'History' },
         { id: 'new-session', icon: Plus, label: 'New Session' },
         { id: 'new-patient', icon: UserPlus, label: 'New Patient' },
     ];
