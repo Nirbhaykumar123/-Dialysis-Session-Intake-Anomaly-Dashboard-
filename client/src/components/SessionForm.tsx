@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { SearchableSelect } from './SearchableSelect';
 import { sessionService, patientService } from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -112,10 +113,16 @@ export const SessionForm: React.FC<SessionFormProps> = ({ onClose, onSuccess, in
                             </div>
                             <div>
                                 <label className="label">Patient</label>
-                                <select name="patientId" value={formData.patientId} onChange={handleChange} required className="input">
-                                    <option value="">Select a patient</option>
-                                    {patients.map((p) => <option key={p._id} value={p._id}>{p.patientId} - {p.firstName} {p.lastName}</option>)}
-                                </select>
+                                <SearchableSelect
+                                    options={patients.map(p => ({
+                                        value: p._id,
+                                        label: `${p.patientId} - ${p.firstName} ${p.lastName}`
+                                    }))}
+                                    value={formData.patientId}
+                                    onChange={(val) => setFormData(prev => ({ ...prev, patientId: val }))}
+                                    placeholder="Select a patient"
+                                    required
+                                />
                             </div>
                             <div>
                                 <label className="label">Machine ID</label>

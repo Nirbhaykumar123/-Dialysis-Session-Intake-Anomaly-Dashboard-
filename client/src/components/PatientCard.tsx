@@ -5,16 +5,15 @@ import clsx from 'clsx';
 import { ScheduleItem } from '../types';
 import { sessionService } from '../services/api';
 import toast from 'react-hot-toast';
-import { UpdateVitalsModal } from './UpdateVitalsModal';
 import { AddNotesModal } from './AddNotesModal';
 
 interface PatientCardProps {
     session: ScheduleItem;
     onUpdate: () => void;
+    onUpdateVitals: (session: ScheduleItem) => void;
 }
 
-export const PatientCard: React.FC<PatientCardProps> = ({ session, onUpdate }) => {
-    const [showVitalsModal, setShowVitalsModal] = useState(false);
+export const PatientCard: React.FC<PatientCardProps> = ({ session, onUpdate, onUpdateVitals }) => {
     const [showNotesModal, setShowNotesModal] = useState(false);
 
     const getStatusIcon = () => {
@@ -169,7 +168,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({ session, onUpdate }) =
                     )}
                     {session.status === 'in_progress' && (
                         <button
-                            onClick={() => setShowVitalsModal(true)}
+                            onClick={() => onUpdateVitals(session)}
                             className="bg-black text-white px-7 py-3 rounded-full text-[13px] font-bold hover:bg-gray-800 transition-all shadow-md active:scale-95"
                         >
                             Update Vitals
@@ -188,13 +187,6 @@ export const PatientCard: React.FC<PatientCardProps> = ({ session, onUpdate }) =
             </div>
 
             {/* Modals remain same */}
-            {showVitalsModal && (
-                <UpdateVitalsModal
-                    session={session}
-                    onClose={() => setShowVitalsModal(false)}
-                    onUpdate={onUpdate}
-                />
-            )}
 
             {showNotesModal && (
                 <AddNotesModal

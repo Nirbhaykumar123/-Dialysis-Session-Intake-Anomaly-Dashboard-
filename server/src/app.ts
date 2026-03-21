@@ -15,7 +15,11 @@ dotenv.config();
 const app = express();
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI!, { family: 4 })
+mongoose.set('bufferTimeoutMS', 5000);
+mongoose.connect(process.env.MONGODB_URI!, { 
+    family: 4,
+    serverSelectionTimeoutMS: 5000
+})
     .then(() => console.log('Connected to MongoDB'))
     .catch(err => console.error('MongoDB connection error:', err));
 

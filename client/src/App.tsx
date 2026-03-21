@@ -19,7 +19,7 @@ function App() {
     const renderView = () => {
         switch (activeView) {
             case 'dashboard':
-                return <DashboardHome key={refreshKey} />;
+                return <DashboardHome key={refreshKey} onViewChange={setActiveView} />;
             case 'patients':
                 return (
                     <div className="ml-24 p-8 min-h-screen">

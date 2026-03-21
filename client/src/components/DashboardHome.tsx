@@ -25,7 +25,11 @@ import { patientService, statsService } from '../services/api';
 import { ScheduleItem } from '../types';
 import { format } from 'date-fns';
 
-export const DashboardHome: React.FC = () => {
+interface DashboardHomeProps {
+    onViewChange?: (view: string) => void;
+}
+
+export const DashboardHome: React.FC<DashboardHomeProps> = ({ onViewChange }) => {
     const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
     const [stats, setStats] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -257,7 +261,7 @@ export const DashboardHome: React.FC = () => {
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                             <span className="text-2xl font-black text-gray-900">
-                                {stats?.checkupStatus?.[0]?.value || 0}
+                                {stats?.checkupStatus?.find((s: any) => s.name === 'Finished')?.value || 0}
                             </span>
                             <span className="text-[10px] text-gray-400 font-bold uppercase">Finished</span>
                         </div>
@@ -279,7 +283,12 @@ export const DashboardHome: React.FC = () => {
                 <div className="col-span-6 glass-card p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="font-bold text-gray-500 uppercase tracking-wider text-xs">Recent Activity</h3>
-                        <button className="text-emerald-500 text-xs font-bold hover:underline">See All</button>
+                        <button 
+                            onClick={() => onViewChange?.('history')}
+                            className="text-emerald-500 text-xs font-bold hover:underline"
+                        >
+                            See All
+                        </button>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full">

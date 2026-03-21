@@ -8,8 +8,11 @@ import { ScheduleItem } from '../types';
 import { Filter } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+import { UpdateVitalsForm } from './UpdateVitalsForm';
+
 export const PatientList: React.FC = () => {
     const [sessions, setSessions] = useState<ScheduleItem[]>([]);
+    const [selectedSession, setSelectedSession] = useState<ScheduleItem | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [showAnomaliesOnly, setShowAnomaliesOnly] = useState(false);
@@ -22,6 +25,12 @@ export const PatientList: React.FC = () => {
             const response = await patientService.getTodaySchedule(showAnomaliesOnly);
             setSessions(response.data.sessions);
             setDate(formatDate(response.data.date));
+            
+            // Re-sync selected session if it exists
+            if (selectedSession) {
+                const updated = response.data.sessions.find((s: ScheduleItem) => s.id === selectedSession.id);
+                if (updated) setSelectedSession(updated);
+            }
         } catch (err) {
             setError('Failed to fetch today\'s schedule');
             toast.error('Failed to load schedule');
@@ -48,17 +57,17 @@ export const PatientList: React.FC = () => {
     if (error) return <ErrorMessage message={error} onRetry={fetchSchedule} />;
 
     return (
-        <div className="max-w-4xl mx-auto p-4">
-            <div className="flex justify-between items-center mb-6">
+        <div className="mx-auto p-4 max-w-[1600px]">
+            <div className="flex justify-between items-center mb-10 max-w-4xl mx-auto">
                 <div>
-                    <h1 className="text-2xl font-bold">Today's Schedule</h1>
-                    <p className="text-gray-600">{date}</p>
+                    <h1 className="text-4xl font-black text-gray-900 tracking-tight">Today's Schedule</h1>
+                    <p className="text-gray-500 font-bold mt-1 uppercase tracking-wider text-xs">{date}</p>
                 </div>
                 <button
                     onClick={() => setShowAnomaliesOnly(!showAnomaliesOnly)}
                     className={`
-            btn flex items-center gap-2
-            ${showAnomaliesOnly ? 'btn-primary' : 'btn-secondary'}
+            px-6 py-3 rounded-2xl font-bold flex items-center gap-2 transition-all shadow-sm
+            ${showAnomaliesOnly ? 'bg-black text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}
           `}
                 >
                     <Filter className="w-4 h-4" />
@@ -66,28 +75,46 @@ export const PatientList: React.FC = () => {
                 </button>
             </div>
 
-            {sessions.length === 0 ? (
-                <EmptyState
-                    message={showAnomaliesOnly
-                        ? 'No anomalies detected in today\'s sessions'
-                        : 'No sessions scheduled for today'
-                    }
-                />
-            ) : (
-                <div className="space-y-4">
-                    {sessions.map((session) => (
-                        <PatientCard
-                            key={session.id}
-                            session={session}
-                            onUpdate={fetchSchedule}
+            <div className="flex gap-8 items-start">
+                <div className={`flex-1 transition-all duration-500 ${selectedSession ? 'max-w-4xl mx-0' : 'max-w-4xl mx-auto'}`}>
+                    {sessions.length === 0 ? (
+                        <EmptyState
+                            message={showAnomaliesOnly
+                                ? 'No anomalies detected in today\'s sessions'
+                                : 'No sessions scheduled for today'
+                            }
                         />
-                    ))}
+                    ) : (
+                        <div className="space-y-6">
+                            {sessions.map((session) => (
+                                <PatientCard
+                                    key={session.id}
+                                    session={session}
+                                    onUpdate={fetchSchedule}
+                                    onUpdateVitals={setSelectedSession}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
-            )}
 
-            <div className="mt-4 text-sm text-gray-500">
-                Total sessions: {sessions.length}
+                {/* Side Panel for Vitals Update */}
+                {selectedSession && (
+                    <div className="w-[400px] sticky top-8 animate-in slide-in-from-right duration-500">
+                        <div className="shadow-2xl shadow-blue-900/10">
+                            <UpdateVitalsForm 
+                                session={selectedSession}
+                                onClose={() => setSelectedSession(null)}
+                                onUpdate={fetchSchedule}
+                            />
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <div className="mt-8 text-sm font-bold text-gray-400 max-w-4xl mx-auto">
+                TOTAL SESSIONS: {sessions.length}
             </div>
         </div>
     );
-};
+};
