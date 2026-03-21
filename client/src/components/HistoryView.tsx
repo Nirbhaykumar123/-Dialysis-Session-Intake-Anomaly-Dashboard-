@@ -15,6 +15,7 @@ export const HistoryView: React.FC = () => {
     const [sessions, setSessions] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [showAnomaliesOnly, setShowAnomaliesOnly] = useState(false);
 
     useEffect(() => {
         const fetchHistory = async () => {
@@ -31,10 +32,13 @@ export const HistoryView: React.FC = () => {
         fetchHistory();
     }, []);
 
-    const filteredSessions = sessions.filter(session => 
-        session.patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        session.sessionId.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredSessions = sessions.filter(session => {
+        const matchesSearch = session.patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            session.sessionId.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesAnomalyFilter = showAnomaliesOnly ? session.hasAnomalies : true;
+        
+        return matchesSearch && matchesAnomalyFilter;
+    });
 
     if (loading) {
         return (
@@ -64,9 +68,16 @@ export const HistoryView: React.FC = () => {
                                 className="pl-12 pr-6 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-100 w-80 font-medium"
                             />
                         </div>
-                        <button className="flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-2xl font-bold hover:bg-gray-800 transition-all shadow-lg shadow-gray-200">
-                            <Filter className="w-4 h-4" />
-                            Filter
+                        <button 
+                            onClick={() => setShowAnomaliesOnly(!showAnomaliesOnly)}
+                            className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold transition-all shadow-lg ${
+                                showAnomaliesOnly 
+                                    ? 'bg-red-500 text-white shadow-red-100 ring-4 ring-red-50' 
+                                    : 'bg-gray-900 text-white shadow-gray-200 hover:bg-gray-800'
+                            }`}
+                        >
+                            <Filter className={`w-4 h-4 ${showAnomaliesOnly ? 'animate-pulse' : ''}`} />
+                            {showAnomaliesOnly ? 'Showing Anomalies' : 'Filter Anomalies'}
                         </button>
                     </div>
                 </div>
