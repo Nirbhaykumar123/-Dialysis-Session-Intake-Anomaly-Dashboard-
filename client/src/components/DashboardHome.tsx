@@ -31,6 +31,7 @@ export const DashboardHome: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [selectedGender, setSelectedGender] = useState('all');
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
+    const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth().toString());
     const [selectedStatus, setSelectedStatus] = useState('all');
 
     const fetchData = async () => {
@@ -38,7 +39,7 @@ export const DashboardHome: React.FC = () => {
             setLoading(true);
             const [scheduleRes, statsRes] = await Promise.all([
                 patientService.getTodaySchedule(false),
-                statsService.getDashboardSummary(selectedGender, selectedYear, selectedStatus)
+                statsService.getDashboardSummary(selectedGender, selectedYear, selectedStatus, selectedMonth)
             ]);
             setSchedule(scheduleRes.data.sessions);
             setStats(statsRes.data);
@@ -51,7 +52,7 @@ export const DashboardHome: React.FC = () => {
 
     useEffect(() => {
         fetchData();
-    }, [selectedGender, selectedYear, selectedStatus]);
+    }, [selectedGender, selectedYear, selectedStatus, selectedMonth]);
 
     const recentSessions = schedule.slice(0, 5);
     const anomalies = schedule.filter(s => s.hasAnomalies);
@@ -176,6 +177,24 @@ export const DashboardHome: React.FC = () => {
                                 <option value="male">Gender: Male</option>
                                 <option value="female">Gender: Female</option>
                                 <option value="other">Gender: Other</option>
+                            </select>
+                            <select 
+                                value={selectedMonth}
+                                onChange={(e) => setSelectedMonth(e.target.value)}
+                                className="bg-gray-50/50 border-none text-[10px] font-bold rounded-lg px-2 py-1 focus:ring-0 outline-none cursor-pointer hover:bg-gray-100 transition-colors"
+                            >
+                                <option value="0">January</option>
+                                <option value="1">February</option>
+                                <option value="2">March</option>
+                                <option value="3">April</option>
+                                <option value="4">May</option>
+                                <option value="5">June</option>
+                                <option value="6">July</option>
+                                <option value="7">August</option>
+                                <option value="8">September</option>
+                                <option value="9">October</option>
+                                <option value="10">November</option>
+                                <option value="11">December</option>
                             </select>
                             <select 
                                 value={selectedYear}

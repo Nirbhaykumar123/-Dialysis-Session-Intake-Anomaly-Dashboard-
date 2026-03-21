@@ -29,8 +29,8 @@ export const sessionService = {
 };
 
 export const statsService = {
-    getDashboardSummary: (gender?: string, year?: string, status?: string) => 
-        api.get('/stats/dashboard-summary', { params: { gender, year, status } }),
+    getDashboardSummary: (gender?: string, year?: string, status?: string, month?: string) => 
+        api.get('/stats/dashboard-summary', { params: { gender, year, status, month } }),
 };
 
 export default api;

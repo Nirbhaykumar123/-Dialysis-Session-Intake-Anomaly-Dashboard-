@@ -59,18 +59,25 @@ router.get('/dashboard-summary', async (req: Request, res: Response) => {
 
         // 4. Session Trends
         const queryYear = year ? parseInt(year as string) : new Date().getFullYear();
+        const queryMonth = req.query.month ? parseInt(req.query.month as string) : null;
         
         let matchStage: any = {};
         let groupFormat = "%Y-%m-%d";
         let dateView = "day";
 
-        if (year) {
-            // If specific year, show monthly stats for that year
-            const startOfYear = new Date(queryYear, 0, 1);
-            const endOfYear = new Date(queryYear, 11, 31, 23, 59, 59);
-            matchStage.scheduledDate = { $gte: startOfYear, $lte: endOfYear };
-            groupFormat = "%Y-%m";
-            dateView = "month";
+        if (queryMonth !== null) {
+            // If specific month provided, show daily stats for that month
+            const startOfMonth = new Date(queryYear, queryMonth, 1);
+            const endOfMonth = new Date(queryYear, queryMonth + 1, 0, 23, 59, 59);
+            matchStage.scheduledDate = { $gte: startOfMonth, $lte: endOfMonth };
+        } else if (year) {
+            // If year provided (but no month), default to daily stats for the current month of that year
+            // Or show the whole year monthly if it's too much. 
+            // BUT user wants "day as x axis", so I'll show daily stats for the CURRENT month.
+            const now = new Date();
+            const startOfMonth = new Date(queryYear, now.getMonth(), 1);
+            const endOfMonth = new Date(queryYear, now.getMonth() + 1, 0, 23, 59, 59);
+            matchStage.scheduledDate = { $gte: startOfMonth, $lte: endOfMonth };
         } else {
             // Default: last 30 days
             const thirtyDaysAgo = new Date();
@@ -116,11 +123,11 @@ router.get('/dashboard-summary', async (req: Request, res: Response) => {
         const trendStats = await Session.aggregate(trendPipeline);
 
         const sessionTrends = trendStats.map(stat => {
-            const date = new Date(stat._id + (dateView === 'month' ? '-01' : ''));
+            const date = new Date(stat._id);
             return {
                 name: date.toLocaleDateString('en-US', { 
                     month: 'short', 
-                    day: dateView === 'day' ? 'numeric' : undefined 
+                    day: 'numeric' 
                 }),
                 value: stat.count
             };
